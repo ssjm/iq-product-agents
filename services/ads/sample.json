@@ -1,0 +1,5 @@
+[
+  {"source":"google_ads","campaign":"search","cost_jpy":36000,"cv":5,"baseline_cpa_jpy":3000},
+  {"source":"meta_ads","campaign":"social","cost_jpy":9000,"cv":3,"baseline_cpa_jpy":3000},
+  {"source":"yahoo_ads","campaign":"brand","cost_jpy":12000,"cv":0,"baseline_cpa_jpy":4000}
+]

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iq-agents ｜ 広告モニタリングの全体像</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e3d;--teal:#006f62;--soft:#526979;--line:#d6e0e1;--gold:#91500b}
+body{margin:0;background:#f6f8f7;color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+main,nav,footer{width:min(1120px,92%);margin:auto}
+header{background:#102e3c;color:white}
+nav,.bar,.switch,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:16px 0;font-size:14px}
+nav b{font: bold 20px monospace;margin-right:auto;letter-spacing:-1px}
+nav b:before{content:"";display:inline-block;background:#66dfbe;width:10px;height:14px;transform:skew(-20deg);margin-right:12px;box-shadow:5px -4px #329f98}
+a{color:var(--teal);text-underline-offset:4px}
+nav a{color:#edf6f5;text-decoration:none}
+a:hover{text-decoration:underline}
+section{margin:44px 0;scroll-margin-top:18px}
+.bar,footer{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.35;letter-spacing:-.04em;margin:10px 0}
+h2{font-size:23px;line-height:1.4}
+h3{font-size:18px}
+p{color:var(--soft)}
+.kicker,.num,small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:var(--teal)}
+.num{margin-right:12px}
+time{color:var(--soft);font-size:13px}
+.switch{gap:3px;padding:4px;background:#e1e9e8;border-radius:10px}
+button{border:none;font:inherit;font-size:14px;font-weight:600;background:none;color:var(--soft);padding:7px 18px;cursor:pointer;border-radius:7px}
+button[aria-pressed=true]{color:white;background:var(--ink)}
+:focus-visible{outline:3px solid #db851a;outline-offset:3px}
+figure,.panel{margin:16px 0 0;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:white}
+.diagram{background-color:#eff5f4;background-image:radial-gradient(#cbdcd9 1px,transparent 1px);background-size:17px 17px;padding:26px}
+.lane{display:grid;grid-template-columns:1fr 50px 1fr 50px 1fr;align-items:stretch}
+.node{background:white;border:1px solid #b7cecb;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:0}
+.node p{font-size:14px}
+.core{background:#133e48;color:white;border-color:#133e48}
+.core p,.core small{color:#c6ede5}
+.node small{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.arrow{align-self:center;text-align:center;color:var(--teal);font:25px monospace}
+.divider{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:13px;margin:14px 0;text-align:center}
+.divider:before,.divider:after{content:"";flex:1;border-bottom:1px dashed #89aaa6}
+.planned .node{border-style:dashed;border-color:#648780}
+figcaption{padding:16px 24px;font-size:14px}
+figcaption b{color:var(--teal);margin-right:12px}
+.panel{padding:22px 24px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:13px 10px;border-bottom:1px solid #e3e9e9}
+th{color:var(--soft);font-weight:600}
+tbody tr:last-child>*{border:0}
+td:first-child{font-weight:600}
+.tag{font-size:13px;display:inline-block;padding:2px 10px;background:#dcf5ec;color:var(--teal);border-radius:6px;font-weight:600}
+.warn{background:#fff0d9;color:var(--gold)}
+.metric{display:flex;align-items:center;gap:12px}
+.track{width:110px;height:8px;border-radius:3px;background:linear-gradient(90deg,transparent 79%,#193646 79% 81%,transparent 81%),linear-gradient(90deg,var(--color) var(--w),#e9eeef var(--w));display:inline-block}
+.note{margin-top:14px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+dl{margin:12px 0 0}
+dt{font-size:13px;color:var(--teal);font-weight:600;margin-top:12px}
+dd{margin:2px 0}
+code{font:14px ui-monospace,monospace;overflow-wrap:anywhere}
+ol{margin:0;padding-left:22px}
+li{padding:5px}
+li::marker{color:var(--teal);font-weight:bold}
+footer{padding:24px 0 36px;border-top:1px solid var(--line);font-size:14px}
+[hidden]{display:none}
+@media(max-width:760px){
+nav{gap:12px;font-size:13px}nav b{width:100%}
+section{margin:30px 0}.diagram,.panel,figcaption{padding:16px}
+.lane,.grid{grid-template-columns:1fr}.grid{gap:0}
+.arrow{transform:rotate(90deg);height:36px;line-height:36px}
+.node{padding:12px 16px}.node small{margin:0}.track{display:none}
+table,tbody,td{display:block}thead{display:none}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+tr:last-child{border:0}td{padding:0;border:0}td:first-child{font-size:17px;grid-column:1/-1}
+td[data-label]:before{content:attr(data-label);display:block;font-size:12px;color:var(--soft)}
+td:last-child{align-self:end}
+}
+@media print{
+body{background:white;font-size:12px}header,.switch,footer{display:none}
+figure[hidden]{display:block}figure,.panel{break-inside:avoid}
+section{margin:18px 0}.diagram{padding:12px}.node{padding:9px}
+*{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="ページ内"><b>iq-agents</b><a href="#map">構成図</a><a href="#sample">判定例</a><a href="#env">実行環境</a><a href="#next">次の作業</a></nav></header>
+<main>
+<section>
+<div class="bar"><span class="kicker">PAPERCLIP &nbsp; / &nbsp; PHASE 01</span><time datetime="2026-12-23">2026.12.23 時点</time></div>
+<h1>広告モニタリングの全体像</h1>
+<p>Google Ads・Meta Ads・Yahoo 広告の異常を検知し、原因の候補と次に確認する項目を報告します。<br>現在はサンプルの判定と管理画面の起動まで確認済みです。実際の広告データには接続していません。</p>
+</section>
+<section id="map">
+<div class="bar"><h2><span class="num">01</span>システム構成</h2>
+<div class="switch" role="group" aria-label="構成図の切り替え">
+<button aria-controls="now" aria-pressed="true">現在</button>
+<button aria-controls="future" aria-pressed="false">運用時の計画</button>
+</div></div>
+<figure id="now">
+<div class="diagram">
+<div class="lane">
+<div class="node"><small><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M8 22h8m-4-4v4"/></svg>LOCAL</small><h3>管理者のブラウザ</h3><p>localhost:3100 から接続</p></div>
+<span class="arrow">→</span>
+<div class="node core"><small><svg viewBox="0 0 24 24"><path d="M7 17 17 7a3 3 0 0 0-4-4L3 13a5 5 0 0 0 7 7L21 9"/></svg>CONTROL</small><h3>Paperclip</h3><p>Agent とタスクの管理画面</p></div>
+<span class="arrow">↔</span>
+<div class="node"><small><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>DATABASE</small><h3>PostgreSQL 17</h3><p>管理用データを保存。外部公開なし</p></div>
+</div>
+<div class="divider">管理基盤と広告デモは未接続</div>
+<div class="lane">
+<div class="node"><small>INPUT</small><h3>3 媒体のサンプル</h3><p>広告費・CV 数・基準 CPA</p></div>
+<span class="arrow">→</span>
+<div class="node"><small>OFFLINE JOB</small><h3>Python で異常判定</h3><p>使い切りの ads コンテナで実行</p></div>
+<span class="arrow">→</span>
+<div class="node"><small>OUTPUT</small><h3>判定結果を表示</h3><p>端末に JSON を出力。通知なし</p></div>
+</div></div>
+<figcaption><b>現在の確認範囲</b>一時環境で Paperclip と DB の疎通を確認。広告デモは <code>make demo-docker</code> で単独実行でき、ネットワークも API キーも不要です。</figcaption>
+</figure>
+<figure id="future" hidden>
+<div class="diagram planned">
+<div class="lane">
+<div class="node"><small>01 / READ ONLY</small><h3>広告 API</h3><p>Google・Meta・Yahoo の実績を読み取り専用で取得</p></div>
+<span class="arrow">→</span>
+<div class="node"><small>02 / METRICS</small><h3>収集と異常判定</h3><p>媒体別に期間と CV 定義を揃え、Python で基準値と比較</p></div>
+<span class="arrow">→</span>
+<div class="node"><small>03 / TRIGGER</small><h3>調査タスクを作成</h3><p>異常を検知したら、集計結果を Paperclip に渡す</p></div>
+</div>
+<div class="divider">ここからは集計結果だけを使って分析</div>
+<div class="lane">
+<div class="node core"><small>04 / CONTROL</small><h3>Paperclip</h3><p>ads-monitoring に調査を割り当てる。同時実行は 1 件を想定</p></div>
+<span class="arrow">→</span>
+<div class="node"><small>05 / ANALYSIS</small><h3>Claude Code または Codex</h3><p>観測した事実と原因の仮説を分けて日本語で報告</p></div>
+<span class="arrow">→</span>
+<div class="node"><small>06 / HUMAN</small><h3>担当者が判断</h3><p>通知を受けて原因と対応を確認。通知先は未決定</p></div>
+</div></div>
+<figcaption><b>運用時の計画</b>媒体の認証情報は収集処理だけに渡します。Agent は調査と提案を担当し、入札や予算を自動変更しません。</figcaption>
+</figure>
+</section>
+<section id="sample">
+<div class="bar"><h2><span class="num">02</span>広告の判定例</h2><span class="tag">サンプルデータ</span></div>
+<div class="panel">
+<table aria-label="広告費とコンバージョンから計算した判定例">
+<thead><tr><th>媒体</th><th>広告費</th><th>CV 数</th><th>獲得単価（CPA）</th><th>基準 CPA</th><th>基準比</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>Google Ads</td><td data-label="広告費">¥36,000</td><td data-label="CV 数">5</td><td data-label="CPA">¥7,200</td><td data-label="基準 CPA">¥3,000</td><td data-label="基準比"><div class="metric"><i class="track" style="--color:#df9137;--w:96%"></i>2.4 倍</div></td><td><span class="tag warn">CPA 高騰</span></td></tr>
+<tr><td>Meta Ads</td><td data-label="広告費">¥9,000</td><td data-label="CV 数">3</td><td data-label="CPA">¥3,000</td><td data-label="基準 CPA">¥3,000</td><td data-label="基準比"><div class="metric"><i class="track" style="--color:#07927f;--w:40%"></i>1.0 倍</div></td><td><span class="tag">基準内</span></td></tr>
+<tr><td>Yahoo 広告</td><td data-label="広告費">¥12,000</td><td data-label="CV 数">0</td><td data-label="CPA">算出不可</td><td data-label="基準 CPA">¥4,000</td><td data-label="基準比">—</td><td><span class="tag warn">CV ゼロ</span></td></tr>
+</tbody></table>
+<p class="note">CPA は広告費をコンバージョン（CV）数で割った値です。デモでは基準の 2 倍以上を調査対象とします。CV がゼロの場合は広告費が基準 CPA の 2 倍以上なら調査対象、それ未満なら判定を保留します。</p>
+</div></section>
+<section id="env">
+<h2><span class="num">03</span>実行環境と認証</h2>
+<div class="grid">
+<article class="panel"><div class="bar"><h3>ローカル</h3><span class="tag">起動テスト済み</span></div>
+<dl><dt>実行基盤</dt><dd>Docker Compose で Paperclip と DB を起動。広告デモは必要なときだけ実行。</dd>
+<dt>秘密情報</dt><dd>1Password CLI で DB パスワードと署名鍵を取得。<code>.env</code> には参照のみを保存。</dd>
+<dt>Claude Code ・ Codex</dt><dd>それぞれのサブスクリプションを利用予定。Docker 内からの認証と 1Password を使った起動は未検証。</dd></dl></article>
+<article class="panel"><div class="bar"><h3>EC2 東京リージョン</h3><span class="tag warn">未デプロイ</span></div>
+<dl><dt>Terraform の初期設定</dt><dd>Ubuntu 24.04 LTS · t3.medium<br>2 vCPU / 4 GiB メモリ / gp3 50 GiB / Swap 4 GiB</dd>
+<dt>接続方法</dt><dd>SSH を有効にする場合は固定 IPv4 の /32 に限定。管理画面は SSH トンネル経由。SSM も利用可能。</dd>
+<dt>秘密情報と課金</dt><dd>AWS Secrets Manager で管理。Anthropic と OpenAI の API キーは別々に用意し、従量課金で利用予定。</dd></dl></article>
+</div></section>
+<section id="next"><h2><span class="num">04</span>次の作業</h2>
+<div class="panel">
+<ol><li><b>ローカルで常用環境を起動する。</b> 1Password の参照先を決め、<code>make up</code> でログインを確認。</li>
+<li><b>手動で分析を 1 件試す。</b> Paperclip に <code>ads-monitoring</code> を登録し、サブスク認証と日本語の報告内容を確認。</li>
+<li><b>実データに接続する。</b> 対象アカウント、CV 定義、計測遅延、通知条件を決め、媒体側の実績と照合。</li>
+<li><b>EC2 で運用を検証する。</b> 定期実行、API 予算、メモリ使用量、バックアップと復旧を確認。</li></ol>
+<p class="note">将来の拡張候補は、流入と行動を分析する <code>web-analytics</code> と、障害を調査する <code>system-monitoring</code> です。コードレビューは今回の環境から切り離しています。</p>
+</div></section>
+</main>
+<footer><a href="../README.md">セットアップ手順 ↗</a><a href="../PROGRESS.md">最新の進捗 ↗</a><a href="../agents/ads-monitoring/AGENTS.md">Agent の指示 ↗</a><a href="../compose.yaml">Compose 設定 ↗</a></footer>
+<script>
+const choices = document.querySelectorAll('button[aria-controls]');
+for (const button of choices) {
+  button.addEventListener('click', () => {
+    for (const item of choices) {
+      item.setAttribute('aria-pressed', String(item === button));
+      document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button;
+    }
+  });
+}
+</script>
+</body></html>

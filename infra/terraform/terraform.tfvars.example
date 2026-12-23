@@ -1,0 +1,7 @@
+subnet_id = "subnet-REPLACE_ME"
+
+# Replace both values before applying. Remove this block for SSM only.
+ssh = {
+  key_name  = "REPLACE_WITH_TOKYO_KEY_PAIR_NAME"
+  client_ip = "203.0.113.10"
+}
