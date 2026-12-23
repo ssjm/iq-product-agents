@@ -163,7 +163,11 @@ section{margin:18px 0}.diagram{padding:12px}.node{padding:9px}
 <dl><dt>Terraform の初期設定</dt><dd>Ubuntu 24.04 LTS · t3.medium<br>2 vCPU / 4 GiB メモリ / gp3 50 GiB / Swap 4 GiB</dd>
 <dt>接続方法</dt><dd>SSH を有効にする場合は固定 IPv4 の /32 に限定。管理画面は SSH トンネル経由。SSM も利用可能。</dd>
 <dt>秘密情報と課金</dt><dd>AWS Secrets Manager で管理。Anthropic と OpenAI の API キーは別々に用意し、従量課金で利用予定。</dd></dl></article>
-</div></section>
+</div>
+<article class="panel"><h3>本番での変更管理方針</h3>
+<p>ローカルは検証専用で、本番とは同期しません。コード、Agent の指示、Skills は Git で変更し、本番にはデプロイして反映します。モデル、実行頻度、予算は本番の Paperclip 管理画面で変更し、PostgreSQL に保存します。</p>
+<p class="note">本番では指示ファイルを読み取り専用で参照する予定です。現在のローカルでは Paperclip が指示を管理しています。復旧には DB と作業ファイルの両方を保全します。</p></article>
+</section>
 <section id="next"><h2><span class="num">04</span>次の作業</h2>
 <div class="panel">
 <ol><li><b>Agent の設定を確認する。</b> iq-product で ads-monitoring の指示を確認し、定期起動をオフにする。</li>

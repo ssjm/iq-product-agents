@@ -103,6 +103,24 @@ Paperclip と同じコンテナで動くため、Agent ごとの隔離にはな�
 実データ導入時には、媒体トークンを専用の収集ジョブだけに渡し、分析用の実行環境には集計結果だけを渡す。
 同時実行は 1 件を想定。強制的なキュー制御、媒体 API、タスク自動登録、定期実行、通知は未実装。
 
+## 本番の設定と変更履歴
+
+ローカルは検証専用とし、Paperclip の設定、DB、作業ファイルを本番と同期しない。本番の Company と Agent は本番環境で設定する。
+
+| 対象 | 変更する場所 | 履歴・保存先 |
+|---|---|---|
+| Terraform、Compose、収集・判定コード、Agent 指示、共通 Skills | リポジトリで変更してデプロイ | Git のコミット履歴 |
+| Company、Agent の役割、モデル、Heartbeat、予算 | 本番の Paperclip 管理画面 | PostgreSQL（`pgdata`）。Agent 設定の変更履歴は `agent_config_revisions` を参照 |
+| タスク・実行記録 | 本番の Paperclip 管理画面で確認 | PostgreSQL。関連する作業ファイルは `paperclip-data` も保全 |
+| 本番の認証情報 | AWS Secrets Manager | シークレットのバージョン。Git には秘密値を含めない |
+
+### Agent 指示の反映と復旧
+
+- 本番では [広告 Agent の指示](agents/ads-monitoring/AGENTS.md) を Git で管理し、Paperclip から `external` で読み取り専用の `/opt/iq/ads-monitoring/AGENTS.md` を参照する方針。初回設定時は実際に参照される内容を確認する。マウントだけでは切り替わらない。
+- 現在のローカルは `managed`。指示本文は `paperclip-data` 内、変更履歴は PostgreSQL の `agent_instruction_revisions` に保存される。管理画面での編集は Git に反映されない。
+- Git 管理の変更は対象コミットを戻して再デプロイする。管理画面の変更は Git で戻せないため、重要な設定は変更前後の値と理由を秘密情報を除いて記録する。
+- 本番開始前に PostgreSQL と `paperclip-data` の整合が取れるバックアップを用意し、対応する Git の版とシークレットで復旧を試す。バックアップの自動化は未実装。
+
 ## EC2 セットアップ
 
 東京リージョンの既存パブリックサブネットを使用する。インターネットゲートウェイへの経路と DNS が必要。
