@@ -172,6 +172,16 @@ section{margin:18px 0}.diagram{padding:12px}.node{padding:9px}
 <li><b>EC2 で運用を検証する。</b> 定期実行、API 予算、メモリ使用量、バックアップと復旧を確認。</li></ol>
 <p class="note">将来の拡張候補は、流入と行動を分析する <code>web-analytics</code> と、障害を調査する <code>system-monitoring</code> です。コードレビューは今回の環境から切り離しています。</p>
 </div></section>
+<section id="ownership">
+<h2><span class="num">05</span>コードレビューの管理方針</h2>
+<div class="grid">
+<article class="panel"><small>PERSONAL</small><h3>個人の非公開リポジトリ</h3>
+<p>iq-agents で汎用の Agent 定義、共通規約、セットアップ手順を管理します。組織のコードや PR 差分、実行ログは保存しません。</p></article>
+<article class="panel"><small>ORGANIZATION</small><h3>組織のリポジトリ</h3>
+<p>API・公開サイト・管理画面のコードと固有の規約を管理します。将来は組織所有の GitHub App で対象リポジトリだけに接続する計画です。</p></article>
+</div>
+<p class="note">レビュー機能は未実装です。実行場所と AI に送信できる範囲を組織に確認し、広告監視とは別の環境で実行します。</p>
+</section>
 </main>
 <footer><a href="../README.md">セットアップ手順 ↗</a><a href="../PROGRESS.md">最新の進捗 ↗</a><a href="../agents/ads-monitoring/AGENTS.md">Agent の指示 ↗</a><a href="../compose.yaml">Compose 設定 ↗</a></footer>
 <script>
