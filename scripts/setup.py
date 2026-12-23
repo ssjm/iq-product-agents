@@ -17,7 +17,7 @@ if __name__ == "__main__":
         print(json.dumps(generate()))
     elif sys.argv[1:]:
         sys.exit("Use --json only with a pipe to Secrets Manager")
-    elif Path("/etc/iq-agents-ec2").exists():
+    elif Path("/etc/iq-product-agents-ec2").exists():
         sys.exit("Use scripts/ec2.py on EC2")
     else:
         os.umask(0o077)

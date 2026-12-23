@@ -36,7 +36,7 @@ data "aws_ssm_parameter" "ubuntu" {
 }
 
 resource "aws_security_group" "host" {
-  name_prefix = "iq-agents-"
+  name_prefix = "iq-product-agents-"
   vpc_id      = data.aws_subnet.selected.vpc_id
   description = "SSM and optional SSH from a single IPv4 address"
   egress {
@@ -48,7 +48,7 @@ resource "aws_security_group" "host" {
 }
 
 resource "aws_iam_role" "host" {
-  name_prefix = "iq-agents-"
+  name_prefix = "iq-product-agents-"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -65,7 +65,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
 }
 
 resource "aws_iam_instance_profile" "host" {
-  name_prefix = "iq-agents-"
+  name_prefix = "iq-product-agents-"
   role        = aws_iam_role.host.name
 }
 
@@ -96,7 +96,7 @@ resource "aws_instance" "host" {
     ignore_changes  = [ami]
   }
 
-  tags = { Name = "iq-agents" }
+  tags = { Name = "iq-product-agents" }
 }
 
 output "instance_id" {
@@ -135,7 +135,7 @@ output "public_ip" {
 
 # Only metadata in state. Populate the first version outside Terraform.
 resource "aws_secretsmanager_secret" "paperclip" {
-  name_prefix = "iq-agents/paperclip-"
+  name_prefix = "iq-product-agents/paperclip-"
   lifecycle {
     prevent_destroy = true
   }

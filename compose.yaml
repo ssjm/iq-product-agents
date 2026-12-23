@@ -1,4 +1,4 @@
-name: iq-agents
+name: iq-product-agents
 x-logging: &logging
   driver: json-file
   options: {max-size: "10m", max-file: "3"}

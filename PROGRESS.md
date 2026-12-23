@@ -33,6 +33,9 @@
 
 ## 確認済み
 
+- [x] プロジェクト名を `iq-product-agents` に統一。Compose、Terraform、1Password の参照例、全体構成図に反映。
+
+- [x] [共通の開発指示](AGENTS.md) を整備し、ルートの `CLAUDE.md` は参照のみに統一
 - [x] [全体構成図](./docs/overview.html) を作成。現在と計画の切り替え、表示幅、リンク、判定例を確認
 
 - [x] Python テスト 8 件、Compose 設定とシェル構文の検証、Docker での広告デモ

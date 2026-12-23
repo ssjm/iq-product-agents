@@ -1,4 +1,4 @@
-# iq-agents
+# iq-product-agents
 
 [全体構成図（HTML）](./docs/overview.html) · [現在の進捗・次の作業・未決事項](./PROGRESS.md)
 
@@ -7,7 +7,7 @@ Paperclip で広告監視を始めるための雛形。最初の対象は Google
 
 ## リポジトリの管理方針
 
-個人の非公開リポジトリ `iq-agents` には汎用の Agent 定義、共通規約、セットアップ手順を置く。
+個人の非公開リポジトリ `iq-product-agents` には汎用の Agent 定義、共通規約、セットアップ手順を置く。
 Organization 固有の規約やソースコードは Organization 側で管理する。秘密鍵、実データ、PR 差分や実行ログは個人リポジトリに保存しない。
 
 ### 将来のコードレビュー
@@ -15,7 +15,7 @@ Organization 固有の規約やソースコードは Organization 側で管理�
 レビュー機能は未実装。導入前に、コードの取得先、実行環境、AI サービスへの送信範囲と利用可能な契約を Organization に確認する。
 
 - Organization 所有の非公開 GitHub App を対象リポジトリだけにインストールする。初期権限は読み取りに限定し、レビュー投稿を有効にする段階で必要な書き込み権限を追加する。
-- Organization が承認した環境で、`iq-agents` の外に PR ごとの作業領域を用意する。個人管理のコードを実行する際は、Organization 側で確認したバージョンを使う。
+- Organization が承認した環境で、`iq-product-agents` の外に PR ごとの作業領域を用意する。個人管理のコードを実行する際は、Organization 側で確認したバージョンを使う。
 - PR のコードを実行するコンテナには広告の認証情報、GitHub App の秘密鍵、レビュー投稿用のトークンを渡さない。
 
 ## ローカルで試す
@@ -37,7 +37,7 @@ make smoke         # 3100 番が空いていれば一時 DB と Paperclip をテ
 以下の Vault とアイテム名は仮の値。既存の名前に合わせて .env の参照を編集できる。
 
 1. `make setup` で .env.example から参照だけの .env を用意する。既存ファイルは上書きしない。
-2. Vault `iq-agents` のアイテム `paperclip-local` に次の 3 フィールドを作る。
+2. Vault `iq-product-agents` のアイテム `paperclip-local` に次の 3 フィールドを作る。
    それぞれ異なるランダムな英数字 64 文字を生成し、非表示フィールドとして保存する。
    DB 接続 URL に埋め込むため記号は使わない。
    - `POSTGRES_PASSWORD`
@@ -113,7 +113,7 @@ SECRET_ARN=$(terraform output -raw secret_arn)
 bash ../../scripts/init-secret.sh
 echo "$SECRET_ARN"  # EC2 で使う ARN。秘密値は表示しない
 HOST_IP=$(terraform output -raw public_ip)
-KEY="$HOME/.ssh/iq-agents.pem"  # 実際の秘密鍵に変更
+KEY="$HOME/.ssh/iq-product-agents.pem"  # 実際の秘密鍵に変更
 chmod 400 "$KEY"
 ssh -i "$KEY" -o IdentitiesOnly=yes -L 127.0.0.1:3100:127.0.0.1:3100 "ubuntu@$HOST_IP"
 ```
@@ -129,7 +129,7 @@ EC2 のシェルで以下を実行する。Git リモートがある場合の例
 
 ```sh
 sudo cloud-init status --wait
-cd /opt/iq-agents
+cd /opt/iq-product-agents
 sudo -u ubuntu git clone "リポジトリURLに置換" .
 make test
 sudo /usr/bin/python3 scripts/ec2.py "上で取得したシークレットARNに置換"
@@ -143,7 +143,7 @@ KEY と HOST_IP は SSH 接続時と同じ値を使う。
 ```sh
 tar cf - Makefile compose.yaml .env.example agents/ads-monitoring/AGENTS.md \
   scripts/*.py services/ads/*.py services/ads/sample.json infra/terraform/setup.sh | \
-  ssh -i "$KEY" "ubuntu@$HOST_IP" 'tar xf - -C /opt/iq-agents'
+  ssh -i "$KEY" "ubuntu@$HOST_IP" 'tar xf - -C /opt/iq-product-agents'
 ```
 
 ### 秘密情報の扱い

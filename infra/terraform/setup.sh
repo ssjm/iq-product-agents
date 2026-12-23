@@ -16,5 +16,5 @@ if [ ! -e /swapfile ]; then
 fi
 grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 swapon --all
-install -d -m 0750 -o ubuntu -g ubuntu /opt/iq-agents
-touch /etc/iq-agents-ec2
+install -d -m 0750 -o ubuntu -g ubuntu /opt/iq-product-agents
+touch /etc/iq-product-agents-ec2
