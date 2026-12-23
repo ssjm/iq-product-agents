@@ -43,6 +43,9 @@ services:
       PAPERCLIP_DEPLOYMENT_MODE: authenticated
       PAPERCLIP_DEPLOYMENT_EXPOSURE: private
       PAPERCLIP_PUBLIC_URL: http://localhost:3100
+      # The bundled server's pnpm links point outside /app/server.
+      # Keep ACPX integrity checks inside the image's self-contained pack.
+      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: /opt/paperclip-runner/provider-pack
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?use make up}
       PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: ${PAPERCLIP_TOOL_ACTION_SIGNING_SECRET:?use make up}
     volumes:

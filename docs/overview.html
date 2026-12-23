@@ -158,7 +158,7 @@ section{margin:18px 0}.diagram{padding:12px}.node{padding:9px}
 <article class="panel"><div class="bar"><h3>ローカル</h3><span class="tag">起動テスト済み</span></div>
 <dl><dt>実行基盤</dt><dd>Docker Compose で Paperclip と DB を起動。広告デモは必要なときだけ実行。</dd>
 <dt>秘密情報</dt><dd>1Password CLI で DB パスワードと署名鍵を取得。<code>.env</code> には参照のみを保存。</dd>
-<dt>Claude Code ・ Codex</dt><dd>それぞれのサブスクリプションを利用予定。Docker 内からの認証と 1Password を使った起動は未検証。</dd></dl></article>
+<dt>Claude Code ・ Codex</dt><dd>1Password 経由の起動と Claude のサブスク接続を確認済み。分析タスクは未検証。現行イメージの Codex ACPX は Linux ARM64 での検証に未対応。</dd></dl></article>
 <article class="panel"><div class="bar"><h3>EC2 東京リージョン</h3><span class="tag warn">未デプロイ</span></div>
 <dl><dt>Terraform の初期設定</dt><dd>Ubuntu 24.04 LTS · t3.medium<br>2 vCPU / 4 GiB メモリ / gp3 50 GiB / Swap 4 GiB</dd>
 <dt>接続方法</dt><dd>SSH を有効にする場合は固定 IPv4 の /32 に限定。管理画面は SSH トンネル経由。SSM も利用可能。</dd>
@@ -166,8 +166,8 @@ section{margin:18px 0}.diagram{padding:12px}.node{padding:9px}
 </div></section>
 <section id="next"><h2><span class="num">04</span>次の作業</h2>
 <div class="panel">
-<ol><li><b>ローカルで常用環境を起動する。</b> 1Password の参照先を決め、<code>make up</code> でログインを確認。</li>
-<li><b>手動で分析を 1 件試す。</b> Paperclip に <code>ads-monitoring</code> を登録し、サブスク認証と日本語の報告内容を確認。</li>
+<ol><li><b>Agent の設定を確認する。</b> iq-product で ads-monitoring の指示を確認し、定期起動をオフにする。</li>
+<li><b>手動で分析を 1 件試す。</b> Claude に <code>make demo</code> の出力を渡し、日本語の報告内容を確認。</li>
 <li><b>実データに接続する。</b> 対象アカウント、CV 定義、計測遅延、通知条件を決め、媒体側の実績と照合。</li>
 <li><b>EC2 で運用を検証する。</b> 定期実行、API 予算、メモリ使用量、バックアップと復旧を確認。</li></ol>
 <p class="note">将来の拡張候補は、流入と行動を分析する <code>web-analytics</code> と、障害を調査する <code>system-monitoring</code> です。コードレビューは今回の環境から切り離しています。</p>

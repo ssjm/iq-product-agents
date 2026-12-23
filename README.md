@@ -76,12 +76,23 @@ curl -fsS http://localhost:3100/api/health
 | EC2 | Anthropic API キー | OpenAI API キー |
 
 ローカルの 1Password 参照は DB と Paperclip の秘密値用。モデルの API キーは設定しない。
-現状の Compose はホストの CLI ログイン情報を共有していない。Paperclip から各 CLI をサブスク認証で使う経路は未検証。
+現状の Compose はホストの CLI ログイン情報を共有していない。Paperclip の My Claude subscription は接続確認済み。Claude によるタスク実行と Codex の接続は未検証。
 EC2 ではモデルごとに AWS Secrets Manager で API キーを管理し、使用する実行環境だけに渡す予定。個人のログイン情報は転送しない。
+
+### Claude の接続テストでパッケージの参照先エラーが出た場合
+
+`resolves outside the selected provider root` は、ACPX がパッケージの実体を許可範囲内で見つけられなかったことを示す。
+固定中の Docker イメージでは、Compose の `PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT` に同梱の
+`/opt/paperclip-runner/provider-pack` を指定する。検証は無効化しない。
+
+1. `make up` で設定を反映し、`make check-claude` を実行する。これは起動中のコンテナでパッケージだけを検証する。
+2. `Claude ACPX installation OK` が出たら管理画面で My Claude subscription を再テストする。認証とモデル実行は別途確認する。
+
+固定中のイメージでは Linux ARM64 の Codex ACPX 検証が未対応。Claude の検証結果から Codex の利用可否は判断できない。
 
 ## Paperclip での手動確認
 
-1. 管理画面で会社と ads-monitoring を作成し、定期起動はオフにする。
+1. 管理画面で会社 `iq-product` を開き、`ads-monitoring` が未登録なら作成する。定期起動はオフにする。
 2. [指示ファイル](agents/ads-monitoring/AGENTS.md) を Agent の指示として登録する。コンテナ内の参照先は
    `/opt/iq/ads-monitoring/AGENTS.md`。マウントだけでは Agent は登録されない。
 3. 初回は手動タスクに `make demo` の出力を貼り付けて分析対象にする。

@@ -24,3 +24,7 @@ status:
 	$(OFFLINE) ps
 smoke:
 	bash scripts/smoke.sh
+
+.PHONY: check-claude
+check-claude:
+	$(OFFLINE) exec -T -u node paperclip node --input-type=module < scripts/check-claude.mjs

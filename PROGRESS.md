@@ -2,15 +2,16 @@
 
 最終更新 2026-12-23
 
-ローカルで Paperclip と PostgreSQL の起動、サンプルデータの判定まで確認済み。
-次の目標は、1Password 経由で起動した Paperclip から広告デモの分析を手動で 1 件実行すること。
+1Password 経由でローカル環境を起動し、Company 名を `iq-product` に設定。
+My Claude subscription の接続と管理画面へのアクセスをユーザーが確認。次は広告デモの分析を手動で 1 件実行する。
 
 ## 次の作業
 
-1. [ ] [1Password の設定](./README.md#ローカル常用環境と-1password)に沿って Vault とアイテムを決め、3 つの秘密値を登録する。`make up` で起動し、管理画面にログインできることを確認する。
-2. [ ] [Paperclip の手動確認](./README.md#paperclip-での手動確認)に沿って会社と `ads-monitoring` を登録する。定期起動はオフにする。
-3. [ ] ローカルで Claude Code と Codex をそれぞれサブスク認証で使えるか、Docker 内の Paperclip からの実行経路を検証する。モデルの API キーは渡さない。
-4. [ ] まず片方で `make demo` の結果を分析し、CPA 高騰と CV ゼロを区別した日本語の報告を確認する。
+1. [x] 1Password の設定、`make up` による起動、管理画面へのログイン。
+2. [x] Company 名を `iq-product` に設定し、Claude のサブスク接続を確認。
+3. [ ] [Paperclip の手動確認](./README.md#paperclip-での手動確認)に沿って `ads-monitoring` の登録状況と指示を確認する。定期起動はオフにする。
+4. [ ] Claude で `make demo` の結果を分析し、CPA 高騰と CV ゼロを区別した日本語の報告を確認する。
+5. [ ] Codex の Linux ARM64 対応を調査し、モデルの API キーを渡さずにサブスク認証を検証する。
 
 ## 実データ連携前に決めること
 
@@ -32,6 +33,8 @@
 - [ ] 着手前に Organization の承認範囲、実行場所、AI への送信条件、GitHub App の対象と権限を確認する。
 
 ## 確認済み
+
+- [x] Claude の ACPX 参照先エラーを再現。同梱パッケージを指定し、再起動後の `make check-claude` とヘルスチェックに成功。Codex は固定中のイメージで Linux ARM64 の実行ファイル検証が未対応。
 
 - [x] プロジェクト名を `iq-product-agents` に統一。Compose、Terraform、1Password の参照例、全体構成図に反映。
 
